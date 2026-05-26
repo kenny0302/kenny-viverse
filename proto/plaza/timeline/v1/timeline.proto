@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package plaza.timeline.v1;
+
+option go_package = "github.com/kenny0302/plaza/gen/plaza/timeline/v1;timelinev1";
+
+import "google/protobuf/timestamp.proto";
+import "plaza/post/v1/post.proto";
+
+service TimelineService {
+  rpc GetHome(GetHomeRequest) returns (GetHomeResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc GetPublic(GetPublicRequest) returns (GetPublicResponse);
+}
+
+message GetHomeRequest {
+  int64 account_id = 1;
+  int64 limit = 2;
+  google.protobuf.Timestamp before = 3;
+}
+
+message GetUserRequest {
+  int64 account_id = 1;
+  int64 limit = 2;
+  google.protobuf.Timestamp before = 3;
+}
+
+message GetPublicRequest {
+  int64 limit = 1;
+  google.protobuf.Timestamp before = 2;
+}
+
+message GetHomeResponse {
+  repeated plaza.post.v1.Post posts = 1;
+  bool has_more = 2;
+  google.protobuf.Timestamp next_cursor = 3;
+}
+
+message GetUserResponse {
+  repeated plaza.post.v1.Post posts = 1;
+  bool has_more = 2;
+  google.protobuf.Timestamp next_cursor = 3;
+}
+
+message GetPublicResponse {
+  repeated plaza.post.v1.Post posts = 1;
+  bool has_more = 2;
+  google.protobuf.Timestamp next_cursor = 3;
+}

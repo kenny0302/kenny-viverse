@@ -1,0 +1,13 @@
+name: post-svc
+replicas: 2
+image:
+  repository: ghcr.io/kenny0302/plaza
+  tag: dev
+env:
+  PLAZA_GRPC_ADDR: ":9091"
+  PLAZA_BASE_URL: "https://plaza.example.com"
+ports:
+  - name: grpc
+    containerPort: 9091
+  - name: metrics
+    containerPort: 9100

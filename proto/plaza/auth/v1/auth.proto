@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package plaza.auth.v1;
+
+option go_package = "github.com/kenny0302/plaza/gen/plaza/auth/v1;authv1";
+
+import "google/protobuf/timestamp.proto";
+
+// AuthService issues and validates Plaza JWTs. OAuth dance with external
+// providers (e.g. Google) is performed by api-gateway; auth-svc receives a
+// verified provider ID token and either creates or looks up the local account.
+service AuthService {
+  rpc OAuthLogin(OAuthLoginRequest) returns (OAuthLoginResponse);
+  rpc Introspect(IntrospectRequest) returns (IntrospectResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  rpc Revoke(RevokeRequest) returns (RevokeResponse);
+  // DevLogin bypasses OAuth (gated by PLAZA_AUTH_DEV_ENABLED). Useful in
+  // local/CI environments without configured Google credentials.
+  rpc DevLogin(DevLoginRequest) returns (DevLoginResponse);
+}
+
+message OAuthLoginRequest {
+  string provider = 1;              // "google"
+  string id_token = 2;              // Google ID token (api-gateway already verified)
+  string email = 3;                 // claims pulled by api-gateway
+  string provider_uid = 4;          // Google sub
+  string display_name = 5;
+  string avatar_url = 6;
+}
+
+message OAuthLoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_ttl_seconds = 3;
+  int64 account_id = 4;
+  string username = 5;
+}
+
+message IntrospectRequest {
+  string access_token = 1;
+}
+
+message IntrospectResponse {
+  bool active = 1;
+  int64 account_id = 2;
+  string username = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message RefreshResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_ttl_seconds = 3;
+}
+
+message RevokeRequest {
+  string access_token = 1;
+}
+
+message RevokeResponse {}
+
+message DevLoginRequest {
+  string username = 1;
+  string email = 2;
+  string display_name = 3;
+}
+
+message DevLoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_ttl_seconds = 3;
+  int64 account_id = 4;
+  string username = 5;
+}

@@ -1,0 +1,12 @@
+name: auth-svc
+replicas: 2
+image:
+  repository: ghcr.io/kenny0302/plaza
+  tag: dev
+env:
+  PLAZA_GRPC_ADDR: ":9090"
+ports:
+  - name: grpc
+    containerPort: 9090
+  - name: metrics
+    containerPort: 9100

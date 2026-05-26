@@ -1,0 +1,19 @@
+name: timeline-svc
+replicas: 2
+image:
+  repository: ghcr.io/kenny0302/plaza
+  tag: dev
+env:
+  PLAZA_GRPC_ADDR: ":9092"
+  PLAZA_SOCIAL_SVC_ADDR: "social-svc.plaza-app.svc.cluster.local:9093"
+  PLAZA_POST_SVC_ADDR: "post-svc.plaza-app.svc.cluster.local:9091"
+ports:
+  - name: grpc
+    containerPort: 9092
+  - name: metrics
+    containerPort: 9100
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUPercent: 70

@@ -1,0 +1,21 @@
+{{- if and .Values.istio.enabled .Values.istio.destinationRule.enabled }}
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "plaza-service.labels" . | nindent 4 }}
+spec:
+  host: {{ .Values.name }}.{{ .Release.Namespace }}.svc.cluster.local
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: {{ .Values.istio.destinationRule.connectionPool.tcpMaxConnections }}
+      http:
+        http2MaxRequests: {{ .Values.istio.destinationRule.connectionPool.http2MaxRequests }}
+        maxRequestsPerConnection: {{ .Values.istio.destinationRule.connectionPool.maxRequestsPerConnection }}
+    outlierDetection:
+      consecutive5xxErrors: {{ .Values.istio.destinationRule.outlierDetection.consecutive5xxErrors }}
+      interval: {{ .Values.istio.destinationRule.outlierDetection.interval }}
+      baseEjectionTime: {{ .Values.istio.destinationRule.outlierDetection.baseEjectionTime }}
+{{- end }}

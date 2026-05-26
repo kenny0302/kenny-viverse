@@ -1,0 +1,31 @@
+# Binaries
+/bin/
+*.exe
+*.test
+*.out
+
+# Go
+/vendor/
+*.coverprofile
+coverage.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Local data
+/data/
+*.sqlite
+
+# Claude Code per-user settings
+.claude/

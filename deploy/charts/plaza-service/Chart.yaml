@@ -1,0 +1,8 @@
+apiVersion: v2
+name: plaza-service
+description: |
+  Generic Helm chart used by every Plaza microservice. Per-service config
+  (image, env, resources, HPA bounds, Istio routes) is supplied via values.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

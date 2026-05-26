@@ -1,0 +1,16 @@
+# sqlc config. Each service maps its own queries.sql to a generated repo package.
+# M1 will populate the first mapping when post-svc lands; for now this file is a
+# placeholder so `sqlc generate` can be wired into CI early.
+version: "2"
+sql: []
+# Example mapping (uncomment in M1):
+# sql:
+#   - engine: "postgresql"
+#     queries: "services/post-svc/internal/adapter/outbound/repo/queries.sql"
+#     schema: "migrations"
+#     gen:
+#       go:
+#         package: "repo"
+#         out: "services/post-svc/internal/adapter/outbound/repo"
+#         sql_package: "pgx/v5"
+#         emit_pointers_for_null_types: true

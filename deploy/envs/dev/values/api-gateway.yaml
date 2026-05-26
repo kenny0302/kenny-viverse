@@ -1,0 +1,54 @@
+name: api-gateway
+replicas: 2
+image:
+  repository: ghcr.io/kenny0302/plaza
+  tag: dev
+env:
+  PLAZA_HTTP_ADDR: ":8080"
+  PLAZA_AUTH_SVC_ADDR: "auth-svc.plaza-app.svc.cluster.local:9090"
+  PLAZA_POST_SVC_ADDR: "post-svc.plaza-app.svc.cluster.local:9091"
+  PLAZA_TIMELINE_SVC_ADDR: "timeline-svc.plaza-app.svc.cluster.local:9092"
+  PLAZA_SOCIAL_SVC_ADDR: "social-svc.plaza-app.svc.cluster.local:9093"
+ports:
+  - name: http
+    containerPort: 8080
+  - name: metrics
+    containerPort: 9100
+readinessProbe:
+  enabled: true
+  path: /healthz
+  port: http
+istio:
+  enabled: true
+  destinationRule:
+    enabled: true
+    connectionPool:
+      tcpMaxConnections: 500
+      http2MaxRequests: 2000
+      maxRequestsPerConnection: 10
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 30s
+      baseEjectionTime: 30s
+  virtualService:
+    enabled: true
+    hosts:
+      - plaza.example.com
+    gateways:
+      - plaza-gateway
+    httpRoutes:
+      - match:
+          - uri:
+              prefix: /api/
+          - uri:
+              prefix: /auth/
+        route:
+          - destination:
+              host: api-gateway
+              port:
+                number: 8080
+        retries:
+          attempts: 3
+          perTryTimeout: 2s
+          retryOn: 5xx,reset,connect-failure
+        timeout: 8s

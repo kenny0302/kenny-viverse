@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: plaza
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - name: api-gateway
+          - name: auth-svc
+          - name: post-svc
+          - name: social-svc
+          - name: timeline-svc
+          - name: federation-svc
+  template:
+    metadata:
+      name: plaza-{{name}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/kenny0302/plaza.git
+        targetRevision: main
+        path: deploy/charts/plaza-service
+        helm:
+          valueFiles:
+            - ../../envs/dev/values/{{name}}.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: plaza-app
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+          - ApplyOutOfSyncOnly=true

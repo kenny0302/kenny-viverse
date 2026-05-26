@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package plaza.social.v1;
+
+option go_package = "github.com/kenny0302/plaza/gen/plaza/social/v1;socialv1";
+
+// SocialService owns follow / like / boost relationships. M2 ships Follow;
+// Like / Boost land in M3 alongside federation interactions.
+service SocialService {
+  rpc Follow(FollowRequest) returns (FollowResponse);
+  rpc Unfollow(UnfollowRequest) returns (UnfollowResponse);
+  rpc IsFollowing(IsFollowingRequest) returns (IsFollowingResponse);
+  rpc ListFollowerIDs(ListFollowerIDsRequest) returns (ListFollowerIDsResponse);
+  rpc ListFollowingIDs(ListFollowingIDsRequest) returns (ListFollowingIDsResponse);
+}
+
+message FollowRequest {
+  int64 follower_id = 1;          // local account id
+  string followee_kind = 2;        // "local" | "remote"
+  int64 followee_id = 3;           // accounts.id when local, remote_actors.id when remote
+}
+
+message FollowResponse {
+  string state = 1;                // "pending" | "accepted"
+  string activity_id = 2;
+}
+
+message UnfollowRequest {
+  int64 follower_id = 1;
+  string followee_kind = 2;
+  int64 followee_id = 3;
+}
+
+message UnfollowResponse {}
+
+message IsFollowingRequest {
+  int64 follower_id = 1;
+  string followee_kind = 2;
+  int64 followee_id = 3;
+}
+
+message IsFollowingResponse {
+  bool following = 1;
+  string state = 2;
+}
+
+message ListFollowerIDsRequest {
+  string followee_kind = 1;
+  int64 followee_id = 2;
+  // local-only: only returns followers whose kind == 'local'.
+  // Used by timeline fanout.
+  bool local_only = 3;
+}
+
+message ListFollowerIDsResponse {
+  repeated int64 follower_account_ids = 1;
+}
+
+message ListFollowingIDsRequest {
+  int64 follower_id = 1;            // local account id
+  bool local_only = 2;
+}
+
+message ListFollowingIDsResponse {
+  // For local-only=true: list of local account ids.
+  repeated int64 followee_account_ids = 1;
+}
